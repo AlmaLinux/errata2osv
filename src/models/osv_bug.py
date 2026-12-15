@@ -5,6 +5,9 @@ from typing import List
 
 import osv
 
+# 'upstream' field was introduced in OSV schema 1.7.0
+OSV_SCHEMA_VERSION = '1.7.0'
+
 
 class OSVBugJsonView():
     def __init__(self, bug: osv.Bug):
@@ -13,6 +16,7 @@ class OSVBugJsonView():
         self.affected_packages = sorted(copy.deepcopy(bug.affected_packages),
                                         key=lambda affected: affected.package.name)
         self.upstream = copy.deepcopy(bug.upstream)
+        self.related = copy.deepcopy(bug.related)
         self.published = bug.published_date
         self.modified = bug.modified_date
         self.details = bug.details
@@ -24,10 +28,12 @@ class OSVBugJsonView():
 
     def to_json_str(self) -> str:
         return json.dumps({
+            'schema_version': OSV_SCHEMA_VERSION,
             'id': self.db_id,
             'summary': self.summary,
             'affected': self.affected_format_list(),
             'upstream': self.upstream,
+            'related': self.related,
             'published': self.published_format_str(),
             'modified': self.modified_format_str(),
             'details': self.details,
